@@ -1,32 +1,28 @@
-# NovaPrint compatibility architecture
+# Compatibility and protocol adapters
 
-## Current implementation
+## Current read-only network discovery
 
-- A searchable, extensible starter registry of printer families.
-- Read-only HTTP probes for Moonraker (Klipper) and RepRapFirmware.
-- Explicit manual identification for serial/G-code printer families such as Marlin.
-- No motion, heater, fan, homing, calibration, firmware-write, or media-delete commands.
+NovaPrint can probe three local host APIs using HTTP GET only:
 
-## Why this is not literally every printer yet
+- **Moonraker / Klipper**: `GET /printer/info`
+- **RepRapFirmware**: `GET /rr_status?type=2`
+- **OctoPrint**: `GET /api/version` (optional API key supplied in memory)
 
-"3D printer" does not imply one universal protocol. Manufacturers ship different
-boards, firmware forks, displays, bootloaders, authentication methods, and file
-transfer mechanisms. Even a single model family can have multiple mainboard
-revisions. A vendor name alone is not enough to safely configure a machine.
+OctoPrint documents the printer state API separately from control endpoints; NovaPrint currently only probes the version endpoint. An API key, if supplied in the UI, is not saved to settings. See the [OctoPrint API documentation](https://docs.octoprint.org/en/main/api/).
 
-## Next integration stages
+Moonraker's printer information endpoint is documented in its [printer administration API](https://moonraker.readthedocs.io/en/stable/external_api/printer/).
 
-1. Add tested, read-only status adapters per firmware/API family.
-2. Add exact model + board + display + firmware-version profiles.
-3. Validate slicing profiles against manufacturer documentation and sample G-code.
-4. Add optional control adapters only after explicit user selection and protocol-specific safety checks.
-5. Keep firmware flashing as a separate, opt-in workflow requiring exact board identification and a verified firmware image.
+## Printer family catalogue
 
-## References
+The starter catalogue includes common families from Prusa, Creality, Bambu Lab,
+Ultimaker, Anycubic, Artillery, Elegoo, Sovol, QIDI, Flashforge and Voron.
+These are search/profile placeholders, not validated model configurations.
+Vendor-specific adapters are not implemented just because a family is listed.
 
-- Klipper API server: https://www.klipper3d.org/API_Server.html
-- Moonraker external API: https://moonraker.readthedocs.io/en/latest/external_api/introduction/
-- Moonraker printer API: https://moonraker.readthedocs.io/en/latest/external_api/printer/
+## Important boundaries
 
-The current network probes use HTTP GET only and do not authenticate. They are
-for discovery on a trusted local network, not remote internet exposure.
+- A network API identifies a host software interface, not the exact printer board.
+- Serial Marlin detection is still manual; no identification command is sent.
+- No heater, fan, motor, homing, print, upload, delete, or firmware-write operation is performed.
+- Bambu/QIDI/Flashforge integrations require model-specific protocol and authentication research.
+- Never choose thermistor, motor-current, pin, display, or firmware settings from a family name alone.
