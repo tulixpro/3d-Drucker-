@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
 )
 from .core import save_profile, sha256_file
 from .hardware import scan_serial_ports, scan_drives
+from .compatibility import list_profiles
+from .protocols import probe_network_printer
 
 APP_DIR = Path.home() / "Documents" / "NovaPrint3D"
 PROFILE_DIR = APP_DIR / "profiles"
@@ -58,6 +60,7 @@ class NovaPrintWindow(QMainWindow):
         self.make_profiles()
         self.make_media()
         self.make_hardware()
+        self.make_compatibility()
         self.make_firmware()
         self.statusBar().showMessage(
             "Sicherheitsmodus • Hardware-Scan nur lesend • Druckstart deaktiviert"
@@ -375,6 +378,73 @@ class NovaPrintWindow(QMainWindow):
         if not rows:
             self.ports.setRowCount(1)
             self.ports.setItem(0, 0, QTableWidgetItem("Keine seriellen Ports gefunden"))
+
+
+    def make_compatibility(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.addWidget(QLabel("DRUCKER-KOMPATIBILITÄT • Familienkatalog und sichere Erkennung"))
+
+        search_row = QHBoxLayout()
+        self.compat_search = QLineEdit()
+        self.compat_search.setPlaceholderText("Hersteller, Modellfamilie oder Firmware suchen …")
+        search = QPushButton("Katalog durchsuchen")
+        search.clicked.connect(self.search_compatibility)
+        search_row.addWidget(self.compat_search, 1)
+        search_row.addWidget(search)
+        layout.addLayout(search_row)
+
+        self.compat_profiles = QListWidget()
+        layout.addWidget(self.compat_profiles, 1)
+        self.search_compatibility()
+
+        group = QGroupBox("Netzwerk-Erkennung (nur lesende HTTP-Abfragen)")
+        form = QFormLayout(group)
+        self.compat_host = QLineEdit("http://")
+        probe = QPushButton("Klipper / RepRapFirmware prüfen")
+        probe.clicked.connect(self.run_compatibility_probe)
+        form.addRow("Lokale Drucker-URL", self.compat_host)
+        form.addRow(probe)
+        layout.addWidget(group)
+        self.compat_results = QTextEdit()
+        self.compat_results.setReadOnly(True)
+        self.compat_results.setPlaceholderText("Erkennungsergebnisse erscheinen hier.")
+        layout.addWidget(self.compat_results)
+        note = QLabel(
+            "Hinweis: Netzwerkprüfung nur im eigenen vertrauenswürdigen lokalen Netzwerk. "
+            "Es werden ausschließlich Status-Endpunkte per HTTP GET abgefragt. "
+            "Serielle Geräte und Hersteller-Cloud-Protokolle benötigen weitere Adapter."
+        )
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.tabs.addTab(page, "Kompatibilität")
+
+    def search_compatibility(self):
+        if not hasattr(self, "compat_profiles"):
+            return
+        self.compat_profiles.clear()
+        for profile in list_profiles(self.compat_search.text()):
+            self.compat_profiles.addItem(
+                f"{profile.vendor} | {profile.family} | {profile.protocol} — {profile.notes}"
+            )
+
+    def run_compatibility_probe(self):
+        host = self.compat_host.text().strip()
+        if not host.startswith(("http://", "https://")):
+            QMessageBox.warning(
+                self, "Ungültige Adresse",
+                "Bitte eine lokale HTTP- oder HTTPS-Adresse eingeben, z. B. http://drucker.local"
+            )
+            return
+        self.compat_results.clear()
+        try:
+            for result in probe_network_printer(host):
+                state = "ERKANNT" if result.detected else "nicht erkannt"
+                self.compat_results.append(
+                    f"{result.protocol}: {state}\\n{result.summary}\\n{result.endpoint}\\n"
+                )
+        except Exception as exc:
+            self.compat_results.setPlainText(f"Erkennung fehlgeschlagen: {exc}")
 
     def make_firmware(self):
         page = QWidget()
