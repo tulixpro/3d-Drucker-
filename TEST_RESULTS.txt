@@ -1,0 +1,3 @@
+Python compileall: erfolgreich
+Unit-Tests: 4/4 erfolgreich
+Hinweis: Windows-GUI und reale Druckerhardware wurden nicht in dieser Umgebung getestet.
