@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "notice": "Starter family catalogue only. A family name is not a validated machine profile.",
+  "families": [
+    {"id": "generic-marlin", "vendor": "Generic", "family": "Marlin-compatible", "protocol": "marlin_serial", "status": "manual-identification-required"},
+    {"id": "generic-klipper", "vendor": "Generic", "family": "Klipper + Moonraker", "protocol": "moonraker_http", "status": "read-only-probe"},
+    {"id": "generic-reprapfirmware", "vendor": "Generic", "family": "RepRapFirmware", "protocol": "rrf_http", "status": "read-only-probe"},
+    {"id": "prusa-mk", "vendor": "Prusa Research", "family": "Original Prusa i3", "protocol": "marlin_serial", "status": "exact-model-required"},
+    {"id": "creality-ender", "vendor": "Creality", "family": "Ender", "protocol": "marlin_serial", "status": "exact-board-required"},
+    {"id": "creality-cr", "vendor": "Creality", "family": "CR", "protocol": "marlin_serial", "status": "exact-board-required"},
+    {"id": "bambu-lab", "vendor": "Bambu Lab", "family": "FDM printers", "protocol": "vendor_network", "status": "vendor-api-research-required"},
+    {"id": "ultimaker", "vendor": "Ultimaker", "family": "FDM printers", "protocol": "vendor_or_marlin", "status": "exact-model-required"},
+    {"id": "anycubic", "vendor": "Anycubic", "family": "FDM printers", "protocol": "varies", "status": "exact-model-required"},
+    {"id": "artillery", "vendor": "Artillery", "family": "Sidewinder / Genius", "protocol": "marlin_serial", "status": "exact-board-required"},
+    {"id": "elegoo", "vendor": "Elegoo", "family": "Neptune FDM", "protocol": "varies", "status": "exact-model-required"}
+  ]
+}
