@@ -7,12 +7,12 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QListWidget, QTabWidget, QFormLayout, QLineEdit, QDoubleSpinBox,
     QSpinBox, QFileDialog, QMessageBox, QGroupBox, QTextEdit, QComboBox,
-    QTableWidget, QTableWidgetItem
+    QTableWidget, QTableWidgetItem, QListWidgetItem
 )
 from .core import save_profile, sha256_file
 from .hardware import scan_serial_ports, scan_drives
 from .compatibility import list_profiles
-from .platforms import list_systems
+from .platforms import list_systems, get_system, inspect_config_file
 from .protocols import probe_network_printer
 
 APP_DIR = Path.home() / "Documents" / "NovaPrint3D"
@@ -471,7 +471,37 @@ class NovaPrintWindow(QMainWindow):
         layout.addLayout(search_row)
 
         self.system_list = QListWidget()
+        self.system_list.currentRowChanged.connect(self.show_system_details)
         layout.addWidget(self.system_list, 1)
+
+        detail = QGroupBox("Systemdetails und lokale Versionsnotiz")
+        detail_form = QFormLayout(detail)
+        self.system_detail = QTextEdit()
+        self.system_detail.setReadOnly(True)
+        self.system_detail.setMaximumHeight(110)
+        self.system_version = QLineEdit()
+        self.system_version.setPlaceholderText("z. B. 2.1.2 oder unbekannt")
+        save_version = QPushButton("Versionsnotiz speichern")
+        save_version.clicked.connect(self.save_system_version)
+        self.system_config_path = QLineEdit()
+        self.system_config_path.setReadOnly(True)
+        choose_config = QPushButton("Konfigurationsdatei auswählen")
+        choose_config.clicked.connect(self.choose_system_config)
+        check_config = QPushButton("Konfiguration prüfen")
+        check_config.clicked.connect(self.check_system_config)
+        self.system_check_results = QTextEdit()
+        self.system_check_results.setReadOnly(True)
+        self.system_check_results.setMaximumHeight(130)
+        config_row = QHBoxLayout()
+        config_row.addWidget(self.system_config_path, 1)
+        config_row.addWidget(choose_config)
+        detail_form.addRow("Beschreibung", self.system_detail)
+        detail_form.addRow("Installierte Version (manuell)", self.system_version)
+        detail_form.addRow(save_version)
+        detail_form.addRow("Konfigurationsdatei", config_row)
+        detail_form.addRow(check_config)
+        detail_form.addRow("Prüfergebnis", self.system_check_results)
+        layout.addWidget(detail)
         self.search_systems()
 
         note = QLabel(
@@ -488,7 +518,61 @@ class NovaPrintWindow(QMainWindow):
             return
         self.system_list.clear()
         for system in list_systems(self.system_search.text()):
-            self.system_list.addItem(system.display())
+            item = QListWidgetItem(system.display())
+            item.setData(256, system.id)
+            self.system_list.addItem(item)
+
+
+    def selected_system(self):
+        item = self.system_list.currentItem() if hasattr(self, "system_list") else None
+        if not item:
+            return None
+        return item.data(256)
+
+    def show_system_details(self, row):
+        if row < 0:
+            return
+        systems = list_systems(self.system_search.text())
+        if row >= len(systems):
+            return
+        system = systems[row]
+        self.system_list.currentItem().setData(256, system.id)
+        versions = self.config.get("system_versions", {})
+        self.system_detail.setPlainText(
+            f"{system.name}\\nTyp: {system.kind}\\nRolle: {system.role}\\n"
+            f"Schnittstelle: {system.interface}\\n{system.notes}\\n"
+            f"Integration: {system.integration}"
+        )
+        self.system_version.setText(versions.get(system.id, ""))
+        self.system_config_path.clear()
+        self.system_check_results.clear()
+
+    def save_system_version(self):
+        system_id = self.selected_system()
+        if not system_id:
+            QMessageBox.information(self, "System wählen", "Bitte zuerst ein System auswählen.")
+            return
+        versions = self.config.setdefault("system_versions", {})
+        versions[system_id] = self.system_version.text().strip()
+        write_config(self.config)
+        QMessageBox.information(self, "Gespeichert", "Versionsnotiz lokal gespeichert.")
+
+    def choose_system_config(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Konfigurationsdatei auswählen", "",
+                                               "Konfigurationsdateien (*.cfg *.g *.h *.txt *.yaml *.ini);;Alle Dateien (*.*)")
+        if path:
+            self.system_config_path.setText(path)
+
+    def check_system_config(self):
+        system_id = self.selected_system()
+        path = self.system_config_path.text().strip()
+        if not system_id or not path:
+            QMessageBox.warning(self, "Angaben fehlen", "Bitte System und Konfigurationsdatei auswählen.")
+            return
+        results = inspect_config_file(system_id, path)
+        self.system_check_results.setPlainText("\\n".join(
+            ("OK  " if ok else "HINWEIS  ") + message for message, ok in results
+        ))
 
     def make_firmware(self):
         page = QWidget()
