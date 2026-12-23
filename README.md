@@ -1,0 +1,51 @@
+# NovaPrint 3D Ultimate – Windows 11
+
+NovaPrint ist eine Desktop-Software-Basis für einen 3D-Drucker. Diese Ausgabe enthält:
+- Dashboard im dunklen Design
+- 3D-Dateiauswahl und optionale PrusaSlicer-CLI-Anbindung
+- Druckprofile mit Lüfter- und Temperaturfeldern
+- USB-/SD-/Laufwerksbrowser
+- schreibgeschützte Hardware-Inventur (serielle Ports, USB-Kennungen soweit vom Treiber gemeldet, Laufwerke)
+- Komponenten-Checkliste zur manuellen Identifikation
+- Firmware-Datei-Prüfsumme (SHA-256), aber absichtlich kein Flashen
+
+## Installation
+1. Python 3.11+ installieren.
+2. Repository klonen oder ZIP herunterladen.
+3. Im Projektordner PowerShell öffnen und ausführen:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python main.py
+```
+
+## Slicer
+PrusaSlicer separat installieren und in NovaPrint den Pfad zur CLI-Datei wählen.
+Für echtes Slicing muss ein passendes Drucker-/Materialprofil in PrusaSlicer ausgewählt sein.
+NovaPrint kann ohne dieses Profil keinen sicheren oder korrekten G-Code für unbekannte Hardware garantieren.
+
+## Hardware-Erkennung: Grenzen
+Der Hardware-Scan ist absichtlich nur lesend. Er kann serielle Schnittstellen, gemeldete USB-VID/PID-Kennungen und verfügbare Laufwerke auflisten. Er kann NICHT zuverlässig erkennen:
+- welcher Thermistor am Hotend/Heizbett angeschlossen ist,
+- welcher Lüfter welcher Lüfterausgang ist,
+- Motorstrom, Motortyp oder mechanische Achsrichtung,
+- Endstop-Verdrahtung oder Druckraum,
+- ob ein USB-Gerät wirklich das Drucker-Mainboard ist.
+
+Diese Informationen hängen von Mainboard, Firmware, Verkabelung und Sensoren ab.
+
+## Firmware
+Im Ordner `firmware/` liegt eine Integrations-Checkliste, keine flashbare Firmware.
+Eine echte Firmware muss für das exakte Mainboard und dessen Revision gebaut werden.
+Bitte niemals eine zufällige `.bin`-/`.hex`-Datei aufspielen.
+
+## Sicherheit
+- Keine Heizungs-, Motor-, Lüfter- oder Druckbefehle werden an Hardware gesendet.
+- Firmware-Flashen ist deaktiviert.
+- Keine automatische Formatierung oder Löschung von USB-/SD-Medien.
+- Druckstart bleibt deaktiviert, bis eine konkrete Hardware-Konfiguration geprüft und freigegeben wurde.
+
+## Status
+Dies ist ein Entwicklungsstand. Python-Syntax und Kern-Unit-Tests wurden lokal geprüft. Die Windows-GUI und ein echter Drucker wurden noch nicht auf Hardware getestet.
