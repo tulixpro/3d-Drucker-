@@ -67,3 +67,14 @@ Die neue Erkennung sendet nur HTTP-GET-Anfragen. Marlin-/serielle Drucker werden
 Die Registry umfasst jetzt weitere Familien (Prusa MINI/MK3/MK4/XL, Creality Ender-3/Ender-5/CR, Bambu Lab, Ultimaker, Anycubic, Artillery, Elegoo, Sovol, QIDI, Flashforge und Voron). Zusätzlich gibt es ausschließlich lesende Netzwerk-Probes für Moonraker, RepRapFirmware und OctoPrint. Der optionale OctoPrint-API-Schlüssel wird nur während des Prüfvorgangs verwendet und nicht in den Einstellungen gespeichert.
 
 Die Einträge sind keine bestätigten Geräteprofile. Exakte Platinen-, Display-, Firmware- und Materialprofile müssen weiterhin separat validiert werden.
+
+
+## Systeme- und Firmware-Katalog
+
+Der Tab **Systeme & Firmware** unterscheidet Firmware (Marlin, Klipper, RepRapFirmware,
+Smoothieware), Host-Systeme (OctoPrint, PrusaLink), Web-Oberflächen (Mainsail,
+Fluidd, Duet Web Control) und Slicer (PrusaSlicer, Cura, Bambu Studio-Ökosystem).
+Die Einträge sind eine Orientierung und keine Aussage, dass jedes System mit jedem
+Drucker funktioniert. Installation, Firmware-Build und Flashen werden nicht automatisch
+ausgeführt. Vor jedem Firmwarewechsel müssen Controller-Modell, Revision, MCU,
+Display, Sensoren und die offizielle Build-Konfiguration eindeutig feststehen.
