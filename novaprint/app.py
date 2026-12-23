@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from .core import save_profile, sha256_file
 from .hardware import scan_serial_ports, scan_drives
 from .compatibility import list_profiles
+from .platforms import list_systems
 from .protocols import probe_network_printer
 
 APP_DIR = Path.home() / "Documents" / "NovaPrint3D"
@@ -61,6 +62,7 @@ class NovaPrintWindow(QMainWindow):
         self.make_media()
         self.make_hardware()
         self.make_compatibility()
+        self.make_systems()
         self.make_firmware()
         self.statusBar().showMessage(
             "Sicherheitsmodus • Hardware-Scan nur lesend • Druckstart deaktiviert"
@@ -452,6 +454,41 @@ class NovaPrintWindow(QMainWindow):
                 )
         except Exception as exc:
             self.compat_results.setPlainText(f"Erkennung fehlgeschlagen: {exc}")
+
+
+    def make_systems(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.addWidget(QLabel("3D-DRUCKER-SYSTEME • Firmware, Host-Systeme und Slicer"))
+
+        search_row = QHBoxLayout()
+        self.system_search = QLineEdit()
+        self.system_search.setPlaceholderText("Marlin, Klipper, OctoPrint, Mainsail, Cura …")
+        search = QPushButton("Systeme suchen")
+        search.clicked.connect(self.search_systems)
+        search_row.addWidget(self.system_search, 1)
+        search_row.addWidget(search)
+        layout.addLayout(search_row)
+
+        self.system_list = QListWidget()
+        layout.addWidget(self.system_list, 1)
+        self.search_systems()
+
+        note = QLabel(
+            "Unterscheidung: Firmware läuft auf dem Druckercontroller; Host-Systeme "
+            "verwalten Verbindungen und Aufträge; Web-Oberflächen sind Bedienfrontends; "
+            "Slicer erzeugen G-Code. Diese Übersicht installiert oder aktualisiert nichts."
+        )
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.tabs.addTab(page, "Systeme & Firmware")
+
+    def search_systems(self):
+        if not hasattr(self, "system_list"):
+            return
+        self.system_list.clear()
+        for system in list_systems(self.system_search.text()):
+            self.system_list.addItem(system.display())
 
     def make_firmware(self):
         page = QWidget()
