@@ -401,9 +401,13 @@ class NovaPrintWindow(QMainWindow):
         group = QGroupBox("Netzwerk-Erkennung (nur lesende HTTP-Abfragen)")
         form = QFormLayout(group)
         self.compat_host = QLineEdit("http://")
-        probe = QPushButton("Klipper / RepRapFirmware prüfen")
+        self.octoprint_key = QLineEdit()
+        self.octoprint_key.setEchoMode(QLineEdit.Password)
+        self.octoprint_key.setPlaceholderText("Optionaler OctoPrint-API-Schlüssel (nur temporär)")
+        probe = QPushButton("Netzwerk-Drucker prüfen")
         probe.clicked.connect(self.run_compatibility_probe)
         form.addRow("Lokale Drucker-URL", self.compat_host)
+        form.addRow("OctoPrint-API-Schlüssel", self.octoprint_key)
         form.addRow(probe)
         layout.addWidget(group)
         self.compat_results = QTextEdit()
@@ -413,6 +417,7 @@ class NovaPrintWindow(QMainWindow):
         note = QLabel(
             "Hinweis: Netzwerkprüfung nur im eigenen vertrauenswürdigen lokalen Netzwerk. "
             "Es werden ausschließlich Status-Endpunkte per HTTP GET abgefragt. "
+            "Der optionale OctoPrint-Schlüssel wird nicht gespeichert. "
             "Serielle Geräte und Hersteller-Cloud-Protokolle benötigen weitere Adapter."
         )
         note.setWordWrap(True)
@@ -438,7 +443,9 @@ class NovaPrintWindow(QMainWindow):
             return
         self.compat_results.clear()
         try:
-            for result in probe_network_printer(host):
+            for result in probe_network_printer(
+                host, octoprint_api_key=self.octoprint_key.text().strip() or None
+            ):
                 state = "ERKANNT" if result.detected else "nicht erkannt"
                 self.compat_results.append(
                     f"{result.protocol}: {state}\\n{result.summary}\\n{result.endpoint}\\n"
