@@ -60,3 +60,10 @@ Dies ist ein Entwicklungsstand. Python-Syntax und Kern-Unit-Tests wurden lokal g
 - `tests/test_compatibility.py`: Tests für Registry und fehlertolerante Erkennung.
 
 Die neue Erkennung sendet nur HTTP-GET-Anfragen. Marlin-/serielle Drucker werden noch nicht automatisch abgefragt. Die Datenbankeinträge sind Familien-Hinweise und keine geprüften Maschinenprofile. Die neuen Tests wurden in diesem Commit noch nicht auf Windows ausgeführt.
+
+
+### Kompatibilitätsausbau
+
+Die Registry umfasst jetzt weitere Familien (Prusa MINI/MK3/MK4/XL, Creality Ender-3/Ender-5/CR, Bambu Lab, Ultimaker, Anycubic, Artillery, Elegoo, Sovol, QIDI, Flashforge und Voron). Zusätzlich gibt es ausschließlich lesende Netzwerk-Probes für Moonraker, RepRapFirmware und OctoPrint. Der optionale OctoPrint-API-Schlüssel wird nur während des Prüfvorgangs verwendet und nicht in den Einstellungen gespeichert.
+
+Die Einträge sind keine bestätigten Geräteprofile. Exakte Platinen-, Display-, Firmware- und Materialprofile müssen weiterhin separat validiert werden.
