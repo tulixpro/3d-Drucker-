@@ -49,3 +49,14 @@ Bitte niemals eine zufällige `.bin`-/`.hex`-Datei aufspielen.
 
 ## Status
 Dies ist ein Entwicklungsstand. Python-Syntax und Kern-Unit-Tests wurden lokal geprüft. Die Windows-GUI und ein echter Drucker wurden noch nicht auf Hardware getestet.
+
+
+## Neuer Kompatibilitäts-Unterbau (Entwicklungsstand)
+
+- `novaprint/compatibility.py`: durchsuchbare, erweiterbare Startdatenbank für Firmware- und Druckerfamilien.
+- `novaprint/protocols.py`: ausschließlich lesende HTTP-Erkennung für Moonraker/Klipper und RepRapFirmware.
+- `profiles/printer-families.json`: maschinenlesbarer Startkatalog.
+- `docs/COMPATIBILITY.md`: Architektur, Grenzen und nächste Integrationsschritte.
+- `tests/test_compatibility.py`: Tests für Registry und fehlertolerante Erkennung.
+
+Die neue Erkennung sendet nur HTTP-GET-Anfragen. Marlin-/serielle Drucker werden noch nicht automatisch abgefragt. Die Datenbankeinträge sind Familien-Hinweise und keine geprüften Maschinenprofile. Die neuen Tests wurden in diesem Commit noch nicht auf Windows ausgeführt.
