@@ -1,17 +1,182 @@
 {
-  "schema_version": 1,
-  "notice": "Starter family catalogue only. A family name is not a validated machine profile.",
-  "families": [
-    {"id": "generic-marlin", "vendor": "Generic", "family": "Marlin-compatible", "protocol": "marlin_serial", "status": "manual-identification-required"},
-    {"id": "generic-klipper", "vendor": "Generic", "family": "Klipper + Moonraker", "protocol": "moonraker_http", "status": "read-only-probe"},
-    {"id": "generic-reprapfirmware", "vendor": "Generic", "family": "RepRapFirmware", "protocol": "rrf_http", "status": "read-only-probe"},
-    {"id": "prusa-mk", "vendor": "Prusa Research", "family": "Original Prusa i3", "protocol": "marlin_serial", "status": "exact-model-required"},
-    {"id": "creality-ender", "vendor": "Creality", "family": "Ender", "protocol": "marlin_serial", "status": "exact-board-required"},
-    {"id": "creality-cr", "vendor": "Creality", "family": "CR", "protocol": "marlin_serial", "status": "exact-board-required"},
-    {"id": "bambu-lab", "vendor": "Bambu Lab", "family": "FDM printers", "protocol": "vendor_network", "status": "vendor-api-research-required"},
-    {"id": "ultimaker", "vendor": "Ultimaker", "family": "FDM printers", "protocol": "vendor_or_marlin", "status": "exact-model-required"},
-    {"id": "anycubic", "vendor": "Anycubic", "family": "FDM printers", "protocol": "varies", "status": "exact-model-required"},
-    {"id": "artillery", "vendor": "Artillery", "family": "Sidewinder / Genius", "protocol": "marlin_serial", "status": "exact-board-required"},
-    {"id": "elegoo", "vendor": "Elegoo", "family": "Neptune FDM", "protocol": "varies", "status": "exact-model-required"}
+  "schema_version": 2,
+  "notice": "Starter compatibility catalogue. Entries are discovery hints, not validated printer configurations. Verify exact model, board revision, firmware, display and slicer profile.",
+  "profiles": [
+    [
+      "generic-marlin",
+      "Generic",
+      "Marlin-compatible",
+      "marlin_serial",
+      "manual",
+      "Exact board and firmware configuration required."
+    ],
+    [
+      "generic-klipper",
+      "Generic",
+      "Klipper",
+      "moonraker_http",
+      "network",
+      "Moonraker read-only host API probe."
+    ],
+    [
+      "generic-reprapfirmware",
+      "Generic",
+      "RepRapFirmware",
+      "rrf_http",
+      "network",
+      "RepRapFirmware read-only status endpoint."
+    ],
+    [
+      "generic-octoprint",
+      "Generic",
+      "OctoPrint-managed",
+      "octoprint_http",
+      "network",
+      "OctoPrint API; underlying printer firmware is separate."
+    ],
+    [
+      "prusa-mini",
+      "Prusa Research",
+      "MINI / MINI+",
+      "varies",
+      "manual",
+      "Exact hardware/firmware profile required."
+    ],
+    [
+      "prusa-mk3",
+      "Prusa Research",
+      "MK3 / MK3S / MK3S+",
+      "marlin_serial",
+      "manual",
+      "Board and firmware revision matter."
+    ],
+    [
+      "prusa-mk4",
+      "Prusa Research",
+      "MK4 family",
+      "varies",
+      "manual",
+      "Verify exact model and official profile."
+    ],
+    [
+      "prusa-xl",
+      "Prusa Research",
+      "XL family",
+      "varies",
+      "manual",
+      "Multi-tool machine; exact profile required."
+    ],
+    [
+      "creality-ender3",
+      "Creality",
+      "Ender-3 family",
+      "varies",
+      "manual",
+      "Board/display/firmware revisions vary."
+    ],
+    [
+      "creality-ender5",
+      "Creality",
+      "Ender-5 family",
+      "varies",
+      "manual",
+      "Exact model and board required."
+    ],
+    [
+      "creality-cr",
+      "Creality",
+      "CR family",
+      "varies",
+      "manual",
+      "Exact model and board required."
+    ],
+    [
+      "bambu-lab",
+      "Bambu Lab",
+      "A / P / X series",
+      "vendor_network",
+      "manual",
+      "Vendor-specific authenticated adapter not implemented."
+    ],
+    [
+      "ultimaker-s",
+      "Ultimaker",
+      "S-series",
+      "vendor_or_octoprint",
+      "manual",
+      "Check exact model and host interface."
+    ],
+    [
+      "anycubic-kobra",
+      "Anycubic",
+      "Kobra family",
+      "varies",
+      "manual",
+      "Product generations differ."
+    ],
+    [
+      "anycubic-vyper",
+      "Anycubic",
+      "Vyper",
+      "varies",
+      "manual",
+      "Exact board and firmware required."
+    ],
+    [
+      "artillery-sidewinder",
+      "Artillery",
+      "Sidewinder family",
+      "varies",
+      "manual",
+      "Board/display revisions differ."
+    ],
+    [
+      "artillery-genius",
+      "Artillery",
+      "Genius family",
+      "varies",
+      "manual",
+      "Board/display revisions differ."
+    ],
+    [
+      "elegoo-neptune",
+      "Elegoo",
+      "Neptune FDM family",
+      "varies",
+      "manual",
+      "Exact generation required."
+    ],
+    [
+      "sovol-sv",
+      "Sovol",
+      "SV-series",
+      "varies",
+      "manual",
+      "Exact model and board required."
+    ],
+    [
+      "qidi-x",
+      "QIDI",
+      "X-series",
+      "vendor_network",
+      "manual",
+      "Vendor-specific adapter not implemented."
+    ],
+    [
+      "flashforge-adventurer",
+      "Flashforge",
+      "Adventurer family",
+      "vendor_network",
+      "manual",
+      "Vendor-specific adapter not implemented."
+    ],
+    [
+      "voron-klipper",
+      "Community",
+      "Voron designs",
+      "moonraker_http",
+      "network",
+      "Build-specific Klipper config; verify hardware."
+    ]
   ]
 }
